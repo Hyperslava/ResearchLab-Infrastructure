@@ -1,0 +1,33 @@
+---
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install base packages
+  apt:
+
+    name:
+
+      - curl
+      - wget
+      - git
+      - unzip
+      - vim
+      - python3
+      - python3-pip
+      - python3-venv
+      - net-tools
+      - nginx
+
+    state: present
+
+- name: Enable nginx
+
+  service:
+
+    name: nginx
+
+    state: started
+
+    enabled: yes

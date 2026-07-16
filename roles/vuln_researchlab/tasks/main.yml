@@ -1,0 +1,19 @@
+---
+
+- name: Create cron directory
+
+  file:
+
+    path: /opt/researchlab/cron
+
+    state: directory
+
+- name: Create placeholder
+
+  copy:
+
+    dest: /opt/researchlab/README
+
+    content: |
+
+      ResearchLab training environment.

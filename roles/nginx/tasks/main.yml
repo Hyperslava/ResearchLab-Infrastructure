@@ -1,0 +1,23 @@
+---
+
+- name: Install nginx config
+
+  template:
+
+    src: researchlab.conf.j2
+
+    dest: /etc/nginx/sites-available/researchlab
+
+  notify:
+
+    - restart nginx
+
+- name: Enable site
+
+  file:
+
+    src: /etc/nginx/sites-available/researchlab
+
+    dest: /etc/nginx/sites-enabled/researchlab
+
+    state: link

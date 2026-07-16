@@ -1,0 +1,7 @@
+---
+
+- name: Placeholder
+
+  debug:
+
+    msg: "Install osquery later"

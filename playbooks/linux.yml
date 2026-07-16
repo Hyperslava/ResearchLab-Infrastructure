@@ -1,0 +1,20 @@
+---
+- hosts: linux
+
+  become: true
+
+  roles:
+
+    - common
+
+    - users
+
+    - nginx
+
+    - webapp
+
+    - osquery
+
+    - researchlab
+
+    - vuln_researchlab

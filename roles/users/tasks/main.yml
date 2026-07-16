@@ -1,0 +1,17 @@
+---
+
+- name: Create svc_research
+
+  user:
+
+    name: svc_research
+
+    shell: /bin/bash
+
+- name: Create developer
+
+  user:
+
+    name: developer
+
+    shell: /bin/bash

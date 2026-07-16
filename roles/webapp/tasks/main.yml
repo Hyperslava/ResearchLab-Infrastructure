@@ -1,0 +1,64 @@
+---
+
+- name: Create application directory
+
+  file:
+
+    path: /opt/researchlab
+
+    state: directory
+
+    owner: www-data
+
+    group: www-data
+    mode: "0755"
+
+- name: Create Python virtual environment
+  command:
+    cmd: python3 -m venv /opt/researchlab/venv
+    creates: /opt/researchlab/venv/bin/python
+
+- name: Copy requirements.txt
+  copy:
+    src: requirements.txt
+    dest: /opt/researchlab/requirements.txt
+    owner: www-data
+    group: www-data
+    mode: "0644"
+
+- name: Install Python requirements
+  pip:
+    requirements: /opt/researchlab/requirements.txt
+    virtualenv: /opt/researchlab/venv
+
+- name: Copy application
+
+  copy:
+
+    src: app.py
+
+    dest: /opt/researchlab/app.py
+
+- name: Install systemd service
+
+  template:
+
+    src: researchlab.service.j2
+
+    dest: /etc/systemd/system/researchlab.service
+
+- name: Disable default nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: restart nginx
+
+- name: Start application
+
+  systemd:
+
+    name: researchlab
+
+    enabled: yes
+
+    state: started
