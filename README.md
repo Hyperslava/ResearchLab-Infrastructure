@@ -4,8 +4,9 @@
 ## Инструкция по установке
 
 На wsl (желательно ubuntu) клонируете репозиторий.
-https://github.com/Hyperslava/ResearchLab-Infrastructure.git
-
+```
+git clone https://github.com/Hyperslava/ResearchLab-Infrastructure.git
+```
 ### Шаг 1. Установка и настройка Vagrant (На хост Windows)
 На Windows создайте папку, в неё положите Vagrantfile, можно скопировать при помощи проводника из wsl.
 Скачайте и запустите установщик: https://releases.hashicorp.com/vagrant/2.4.9/vagrant_2.4.9_windows_amd64.msi
@@ -22,34 +23,47 @@ https://api.cloud.hashicorp.com/vagrant-archivist/v1/object/eyJhbGciOiJIUzI1NiIs
 Поэтому скачивайте вручную по ссылкам, переименовываете по удобству и кладёте в папку с Vagrantfile.
 
 Далее в командной строке добавляете образы:
+```
 vagrant box add bento/ubuntu24.04 <имя загруженного файла образа ubuntu>
 vagrant box add kalilinux/rolling <имя загруженного файла образа kali>
 vagrant box add stromweld/windows-2022 <имя загруженного файла образа winserver>
-
+```
 #### Установка провайдера vmware_desktop
 
 Запустите установщик utilities/vagrant-vmware-utility_1.0.24_windows_amd64.msi
 
 Если при запуске возникнет ошибка, что не найден Vmware, то запустите файл utilities/utility-fix.reg
+
 Это файл реестра, он только добавит недостающие ключи реестра.
+
 Дело в том, что новые версии Vmware не создают 32 битные ключи, только 64 битные, а vagrant проверяет наличие Vmware в системе по наличию 32 битных ключей реестре (эвононокак).
 
 Далее добавьте провайдер в vagrant:
-
+```
 vagrant plugin install vagrant-vmware-desktop
+```
+#### Настройка сети в Vmware
+В Virtual Network Editor добавьте сеть Vmnet1 как host-only с сетью 10.0.1.0/24.
+<img width="1180" height="1062" alt="image" src="https://github.com/user-attachments/assets/2618b990-b1ec-489c-b37e-5f8e8f2e436a" />
+
 #### Запуск
 Для запуска инфраструктуры введите команду:
-
+```
 vagrant up
-
+```
 ## Шаг 2. Настройка инфраструктуры при помощи Ansible.
 
 На wsl установите ansible:
-
+```
 sudo apt install ansible sshpass python3-pip -y
-
+```
+Скопируйте SSH-ключ:
+```
+cp /mnt/c/<путь к папке с Vagrantfile>/.vagrant/machines/researchlab/vmware_desktop/private_key ~/.ssh/researchlab
+chmod 600 ~/.ssh/researchlab
+```
 Запустите playbook:
-
+```
 ansible-playbook playbooks/site.yml
-
+```
 В результате на тачку с ubuntu server установится nginx и поднимется веб-приложение.
