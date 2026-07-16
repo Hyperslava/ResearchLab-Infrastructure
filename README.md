@@ -24,7 +24,7 @@ https://api.cloud.hashicorp.com/vagrant-archivist/v1/object/eyJhbGciOiJIUzI1NiIs
 
 Далее в командной строке добавляете образы:
 ```
-vagrant box add bento/ubuntu24.04 <имя загруженного файла образа ubuntu>
+vagrant box add bento/ubuntu-24.04 <имя загруженного файла образа ubuntu>
 vagrant box add kalilinux/rolling <имя загруженного файла образа kali>
 vagrant box add stromweld/windows-2022 <имя загруженного файла образа winserver>
 ```
@@ -36,7 +36,7 @@ vagrant box add stromweld/windows-2022 <имя загруженного файл
 
 Это файл реестра, он только добавит недостающие ключи реестра.
 
-Дело в том, что новые версии Vmware не создают 32 битные ключи, только 64 битные, а vagrant проверяет наличие Vmware в системе по наличию 32 битных ключей реестре (эвононокак).
+Дело в том, что новые версии Vmware не создают 32 битные ключи, только 64 битные, а vagrant проверяет наличие Vmware в системе по наличию 32 битных ключей в реестре (эвононокак).
 
 Далее добавьте провайдер в vagrant:
 ```
