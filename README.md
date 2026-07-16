@@ -11,8 +11,8 @@ git clone https://github.com/Hyperslava/ResearchLab-Infrastructure.git
 На Windows создайте папку, в неё положите Vagrantfile, можно скопировать при помощи проводника из wsl.
 Скачайте и запустите установщик: https://releases.hashicorp.com/vagrant/2.4.9/vagrant_2.4.9_windows_amd64.msi
 
-Загрузите следующие образы, нужна версия для vmware_desktop:
-- bento/ubuntu24.04
+Загрузите следующие образы (boxes), для каждого box нужна версия для vmware_desktop:
+- bento/ubuntu-24.04
 https://api.cloud.hashicorp.com/vagrant-archivist/v1/object/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXkiOiJiZW50by91YnVudHUtMjQuMDQvMjAyNTEwLjI2LjAvdm13YXJlX2Rlc2t0b3AvZWY0ZWMyNmItYjJjMC0xMWYwLTg1MTItZmU4MGY3NDEyMDk5IiwibW9kZSI6InIiLCJmaWxlbmFtZSI6InVidW50dS0yNC4wNF8yMDI1MTAuMjYuMF92bXdhcmVfZGVza3RvcF9hbWQ2NC5ib3gifQ.C55sH6ggKUSnNrXjVvcjCApVYD2ZEtDUaolY9-AlOYU
 - kalilinux/rolling 
 https://api.cloud.hashicorp.com/vagrant-archivist/v1/object/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXkiOiJrYWxpbGludXgvcm9sbGluZy8yMDI2LjIuMC92bXdhcmVfZGVza3RvcC85NWRjOTM2MS03NDc0LTExZjEtOTRjMS0yMjI3YmIzODc1NGUiLCJtb2RlIjoiciIsImZpbGVuYW1lIjoicm9sbGluZ18yMDI2LjIuMF92bXdhcmVfZGVza3RvcF9hbWQ2NC5ib3gifQ.M6OMRQASgFVzLPRQ8NoqFU5iz-1az99ooi55pfVCUgg
