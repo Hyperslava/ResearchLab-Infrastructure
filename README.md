@@ -53,7 +53,7 @@ vagrant up
 ```
 
 #### Получить доступ через VMware
-В VMWare нажмите File -> Open... -> <путь к папке с Vagrantfile>/.vagrant/machines/<имя машины>/vmware_desktop/<единственная папка>/<файл с расширением vmx>
+В VMware нажмите File -> Open... -> <путь к папке с Vagrantfile>/.vagrant/machines/<имя машины>/vmware_desktop/<единственная папка>/<файл с расширением vmx>
 Это делается один раз, далее при каждом вводе vagrant up в VMware видно запуск машин.
 ## Шаг 2. Настройка инфраструктуры при помощи Ansible.
 
