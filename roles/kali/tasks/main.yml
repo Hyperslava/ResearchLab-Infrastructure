@@ -1,0 +1,39 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Upgrade installed packages
+  apt:
+    upgrade: dist
+
+- name: Install Rust toolchain and dirsearch
+  apt:
+    name:
+      - rustup
+      - dirsearch
+      - software-properties-common
+    state: present
+
+- name: Set stable Rust toolchain
+  become: true
+  become_user: vagrant
+  command: rustup default stable
+  args:
+    creates: "/home/vagrant/.rustup/settings.toml"
+
+- name: Install RustScan
+  become: true
+  become_user: vagrant
+  command: cargo install rustscan
+  args:
+    creates: "/home/vagrant/.cargo/bin/rustscan"
+
+- name: Add Cargo to PATH in .zshrc
+  become: true
+  become_user: vagrant
+  lineinfile:
+    path: "/home/vagrant/.zshrc"
+    line: 'export PATH="$HOME/.cargo/bin:$PATH"'
+    state: present
+    create: yes

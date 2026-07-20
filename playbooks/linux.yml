@@ -18,3 +18,9 @@
     - researchlab
 
     - vuln_researchlab
+
+- hosts: kali
+  become: true
+
+  roles:
+    - kali
