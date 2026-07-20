@@ -72,6 +72,7 @@ sudo apt install ansible sshpass python3-pip -y
 cp /mnt/c/<путь к папке с Vagrantfile>/.vagrant/machines/researchlab/vmware_desktop/private_key ~/.ssh/researchlab
 chmod 600 ~/.ssh/researchlab
 ```
+Аналогично с Kali.
 Запустите playbook:
 ```
 ansible-playbook playbooks/site.yml
