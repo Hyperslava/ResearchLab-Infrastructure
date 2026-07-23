@@ -1,0 +1,16 @@
+<VirtualHost *:80>
+
+    ServerName 10.0.1.50
+
+    DocumentRoot /var/www/laravel-lab/public
+
+    <Directory /var/www/laravel-lab/public>
+        AllowOverride All
+        Require all granted
+        Options FollowSymLinks
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/laravel-lab-error.log
+    CustomLog ${APACHE_LOG_DIR}/laravel-lab-access.log combined
+
+</VirtualHost>

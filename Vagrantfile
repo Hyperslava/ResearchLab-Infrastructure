@@ -88,7 +88,7 @@ Vagrant.configure("2") do |config|
       ip: "10.0.1.10"
 
     vm.vm.provider "vmware_desktop" do |v|
-      v.vmx["memsize"] = "4096"
+      v.vmx["memsize"] = "3064"
       v.vmx["numvcpus"] = "2"
     end
   end
@@ -101,7 +101,7 @@ Vagrant.configure("2") do |config|
       ip: "10.0.1.50"
 
     vm.vm.provider "vmware_desktop" do |v|
-      v.vmx["memsize"] = "4096"
+      v.vmx["memsize"] = "2048"
       v.vmx["numvcpus"] = "2"
     end
   end

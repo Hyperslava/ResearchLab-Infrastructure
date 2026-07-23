@@ -37,3 +37,30 @@
     line: 'export PATH="$HOME/.cargo/bin:$PATH"'
     state: present
     create: yes
+
+- name: Create APT keyrings directory
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Download OSQuery repository key
+  get_url:
+    url: https://pkg.osquery.io/deb/pubkey.gpg
+    dest: /etc/apt/keyrings/osquery.asc
+    mode: "0644"
+
+- name: Add OSQuery repository
+  apt_repository:
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/osquery.asc] https://pkg.osquery.io/deb deb main"
+    filename: osquery
+    state: present
+
+- name: Update apt cache after adding repository
+  apt:
+    update_cache: yes
+
+- name: Install OSQuery
+  apt:
+    name: osquery
+    state: present

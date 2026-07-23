@@ -1,0 +1,17 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return response(
+        "Laravel Ignition training target is online\n",
+        200,
+        ['Content-Type' => 'text/plain']
+    );
+});
+
+Route::get('/debug-lab', function () {
+    throw new RuntimeException(
+        'Intentional exception for the training laboratory'
+    );
+});

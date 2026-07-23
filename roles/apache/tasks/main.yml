@@ -1,0 +1,51 @@
+---
+# tasks file for apache
+- name: Install Apache
+  apt:
+    name: apache2
+    state: present
+    update_cache: yes
+
+- name: Enable PHP module
+  command: a2enmod php7.4
+  args:
+    creates: /etc/apache2/mods-enabled/php7.4.load
+
+- name: Enable rewrite module
+  command: a2enmod rewrite
+  args:
+    creates: /etc/apache2/mods-enabled/rewrite.load
+
+- name: Configure ServerName
+  template:
+    src: servername.conf.j2
+    dest: /etc/apache2/conf-available/laravel-lab-servername.conf
+    mode: "0644"
+
+- name: Enable ServerName configuration
+  command: a2enconf laravel-lab-servername
+  args:
+    creates: /etc/apache2/conf-enabled/laravel-lab-servername.conf
+
+- name: Install VirtualHost
+  template:
+    src: laravel-lab.conf.j2
+    dest: /etc/apache2/sites-available/laravel-lab.conf
+    mode: "0644"
+
+- name: Disable default site
+  command: a2dissite 000-default.conf
+  register: disable_default
+  failed_when: false
+  changed_when: "'disabled' in disable_default.stdout"
+
+- name: Enable Laravel site
+  command: a2ensite laravel-lab.conf
+  args:
+    creates: /etc/apache2/sites-enabled/laravel-lab.conf
+
+- name: Restart Apache
+  service:
+    name: apache2
+    enabled: yes
+    state: restarted

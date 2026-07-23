@@ -1,0 +1,23 @@
+---
+# tasks file for composer
+- name: Download Composer installer
+  get_url:
+    url: https://getcomposer.org/installer
+    dest: /tmp/composer-setup.php
+    mode: "0755"
+
+- name: Install Composer 2.10.2
+  command:
+    argv:
+      - php
+      - /tmp/composer-setup.php
+      - --version=2.10.2
+      - --install-dir=/usr/local/bin
+      - --filename=composer
+  args:
+    creates: /usr/local/bin/composer
+
+- name: Remove installer
+  file:
+    path: /tmp/composer-setup.php
+    state: absent

@@ -1,0 +1,24 @@
+---
+# tasks file for php
+- name: Add PHP repository
+  apt_repository:
+    repo: ppa:ondrej/php
+    state: present
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install PHP 7.4
+  apt:
+    name:
+      - php7.4
+      - libapache2-mod-php7.4
+      - php7.4-cli
+      - php7.4-common
+      - php7.4-curl
+      - php7.4-mbstring
+      - php7.4-xml
+      - php7.4-zip
+      - php7.4-bcmath
+    state: present

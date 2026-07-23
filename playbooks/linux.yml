@@ -4,19 +4,14 @@
   become: true
 
   roles:
-
     - common
-
     - users
-
-    - nginx
-
-    - webapp
-
+    - php
+    - apache
+    - composer
+    - laravel
     - osquery
-
     - researchlab
-
     - vuln_researchlab
 
 - hosts: kali

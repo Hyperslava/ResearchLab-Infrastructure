@@ -17,3 +17,34 @@
     content: |
 
       ResearchLab training environment.
+
+- name: Create developer user
+  user:
+    name: developer
+    groups: sudo
+    append: yes
+
+- name: Allow developer passwordless sudo
+  copy:
+    dest: /etc/sudoers.d/developer
+    mode: "0440"
+    content: |
+      developer ALL=(ALL) NOPASSWD: /usr/bin/systemctl
+
+- name: Create cron script
+  copy:
+    dest: /etc/cron.daily/research_backup
+    mode: "0777"
+    content: |
+      #!/bin/bash
+      echo backup
+
+- name: Create another user with sudo
+  user:
+    name: svc_researchlab
+    groups: sudo
+    append: yes
+
+- name: Create user without sudo
+  user:
+    name: analyst

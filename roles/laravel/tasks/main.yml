@@ -1,0 +1,128 @@
+---
+# tasks file for laravel
+- name: Remove previous installation
+  file:
+    path: /var/www/laravel-lab
+    state: absent
+
+- name: Create Laravel project
+  command:
+    argv:
+      - composer
+      - create-project
+      - --no-install
+      - --no-scripts
+      - --prefer-dist
+      - laravel/laravel
+      - /var/www/laravel-lab
+      - "8.4.2"
+  args:
+    creates: /var/www/laravel-lab/composer.json
+  environment:
+    COMPOSER_ALLOW_SUPERUSER: "1"
+    COMPOSER_NO_INTERACTION: "1"
+    COMPOSER_NO_AUDIT: "1"
+    COMPOSER_NO_BLOCKING: "1"
+
+- name: Install Laravel Framework 8.26.1
+  command:
+    chdir: /var/www/laravel-lab
+    argv:
+      - composer
+      - require
+      - --no-update
+      - laravel/framework:8.26.1
+  environment:
+   COMPOSER_ALLOW_SUPERUSER: "1"
+   COMPOSER_NO_INTERACTION: "1"
+   COMPOSER_NO_AUDIT: "1"
+   COMPOSER_NO_BLOCKING: "1"
+
+- name: Install Ignition
+  command:
+    chdir: /var/www/laravel-lab
+    argv:
+      - composer
+      - require
+      - --dev
+      - --no-update
+      - facade/ignition:2.5.1
+  environment:
+   COMPOSER_ALLOW_SUPERUSER: "1"
+   COMPOSER_NO_INTERACTION: "1"
+   COMPOSER_NO_AUDIT: "1"
+   COMPOSER_NO_BLOCKING: "1"
+
+- name: Composer update
+  command:
+    chdir: /var/www/laravel-lab
+    argv:
+      - composer
+      - update
+      - --with-all-dependencies
+      - --prefer-dist
+      - --no-interaction
+  environment:
+    COMPOSER_NO_BLOCKING: "1"
+    COMPOSER_NO_AUDIT: "1"
+    COMPOSER_ALLOW_SUPERUSER: "1"
+
+- name: Copy .env
+  copy:
+    remote_src: yes
+    src: /var/www/laravel-lab/.env.example
+    dest: /var/www/laravel-lab/.env
+
+- name: Configure APP_ENV
+  lineinfile:
+    path: /var/www/laravel-lab/.env
+    regexp: "^APP_ENV="
+    line: APP_ENV=local
+
+- name: Configure APP_DEBUG
+  lineinfile:
+    path: /var/www/laravel-lab/.env
+    regexp: "^APP_DEBUG="
+    line: APP_DEBUG=true
+
+- name: Configure APP_URL
+  lineinfile:
+    path: /var/www/laravel-lab/.env
+    regexp: "^APP_URL="
+    line: APP_URL=http://10.0.1.50
+
+- name: Generate APP_KEY
+  command:
+    chdir: /var/www/laravel-lab
+    argv:
+      - php
+      - artisan
+      - key:generate
+      - --force
+
+- name: Deploy routes
+  template:
+    src: web.php.j2
+    dest: /var/www/laravel-lab/routes/web.php
+
+- name: Set application ownership
+  file:
+    path: /var/www/laravel-lab
+    owner: root
+    group: www-data
+    recurse: yes
+
+- name: Set storage owner
+  file:
+    path: "{{ item }}"
+    owner: www-data
+    group: www-data
+    recurse: yes
+  loop:
+    - /var/www/laravel-lab/storage
+    - /var/www/laravel-lab/bootstrap/cache
+
+- name: Restart Apache
+  service:
+    name: apache2
+    state: restarted
