@@ -1,17 +1,36 @@
 <?php
 
+use App\Http\Controllers\LabController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return response(
-        "Laravel Ignition training target is online\n",
-        200,
-        ['Content-Type' => 'text/plain']
-    );
-});
+Route::get('/', [LabController::class, 'home']);
 
-Route::get('/debug-lab', function () {
-    throw new RuntimeException(
-        'Intentional exception for the training laboratory'
+Route::get('/login', [LabController::class, 'loginForm'])
+    ->name('login');
+
+Route::post('/login', [LabController::class, 'login']);
+
+Route::middleware('researchlab.auth')->group(function () {
+    Route::post('/logout', [LabController::class, 'logout']);
+
+    Route::get('/dashboard', [LabController::class, 'dashboard']);
+
+    Route::get('/experiments', [LabController::class, 'experiments']);
+
+    Route::get(
+        '/experiments/{id}',
+        [LabController::class, 'experiment']
+    )->whereUuid('id');
+
+    Route::post(
+        '/experiments',
+        [LabController::class, 'createExperiment']
     );
+
+    Route::post('/upload', [LabController::class, 'upload']);
+
+    Route::get(
+        '/uploads/{file}',
+        [LabController::class, 'download']
+    )->where('file', '[A-Za-z0-9._-]+');
 });

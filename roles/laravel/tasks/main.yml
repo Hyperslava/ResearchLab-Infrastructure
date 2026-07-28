@@ -1,12 +1,16 @@
 ---
-# tasks file for laravel
-- name: Remove previous installation
-  file:
-    path: /var/www/laravel-lab
-    state: absent
+# roles/laravel/tasks/main.yml
+
+- name: Ensure Laravel parent directory exists
+  ansible.builtin.file:
+    path: /var/www
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
 - name: Create Laravel project
-  command:
+  ansible.builtin.command:
     argv:
       - composer
       - create-project
@@ -24,105 +28,244 @@
     COMPOSER_NO_AUDIT: "1"
     COMPOSER_NO_BLOCKING: "1"
 
-- name: Install Laravel Framework 8.26.1
-  command:
-    chdir: /var/www/laravel-lab
+- name: Pin Laravel Framework 8.26.1
+  ansible.builtin.command:
     argv:
       - composer
       - require
       - --no-update
       - laravel/framework:8.26.1
-  environment:
-   COMPOSER_ALLOW_SUPERUSER: "1"
-   COMPOSER_NO_INTERACTION: "1"
-   COMPOSER_NO_AUDIT: "1"
-   COMPOSER_NO_BLOCKING: "1"
-
-- name: Install Ignition
-  command:
+  args:
     chdir: /var/www/laravel-lab
+  environment:
+    COMPOSER_ALLOW_SUPERUSER: "1"
+    COMPOSER_NO_INTERACTION: "1"
+    COMPOSER_NO_AUDIT: "1"
+    COMPOSER_NO_BLOCKING: "1"
+  register: laravel_framework_require
+  changed_when: "'composer.json has been updated' in laravel_framework_require.stdout"
+
+- name: Pin Ignition 2.5.1
+  ansible.builtin.command:
     argv:
       - composer
       - require
       - --dev
       - --no-update
       - facade/ignition:2.5.1
-  environment:
-   COMPOSER_ALLOW_SUPERUSER: "1"
-   COMPOSER_NO_INTERACTION: "1"
-   COMPOSER_NO_AUDIT: "1"
-   COMPOSER_NO_BLOCKING: "1"
-
-- name: Composer update
-  command:
+  args:
     chdir: /var/www/laravel-lab
+  environment:
+    COMPOSER_ALLOW_SUPERUSER: "1"
+    COMPOSER_NO_INTERACTION: "1"
+    COMPOSER_NO_AUDIT: "1"
+    COMPOSER_NO_BLOCKING: "1"
+  register: ignition_require
+  changed_when: "'composer.json has been updated' in ignition_require.stdout"
+
+- name: Install Laravel dependencies
+  ansible.builtin.command:
     argv:
       - composer
       - update
       - --with-all-dependencies
       - --prefer-dist
       - --no-interaction
+      - --no-blocking
+      - --no-audit
+  args:
+    chdir: /var/www/laravel-lab
+    creates: /var/www/laravel-lab/vendor/autoload.php
   environment:
-    COMPOSER_NO_BLOCKING: "1"
-    COMPOSER_NO_AUDIT: "1"
     COMPOSER_ALLOW_SUPERUSER: "1"
+    COMPOSER_NO_INTERACTION: "1"
+    COMPOSER_NO_AUDIT: "1"
+    COMPOSER_NO_BLOCKING: "1"
 
-- name: Copy .env
-  copy:
-    remote_src: yes
+- name: Create Laravel environment file
+  ansible.builtin.copy:
+    remote_src: true
     src: /var/www/laravel-lab/.env.example
     dest: /var/www/laravel-lab/.env
+    owner: root
+    group: www-data
+    mode: "0640"
+    force: false
 
 - name: Configure APP_ENV
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /var/www/laravel-lab/.env
     regexp: "^APP_ENV="
-    line: APP_ENV=local
+    line: "APP_ENV=local"
 
 - name: Configure APP_DEBUG
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /var/www/laravel-lab/.env
     regexp: "^APP_DEBUG="
-    line: APP_DEBUG=true
+    line: "APP_DEBUG=true"
 
 - name: Configure APP_URL
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /var/www/laravel-lab/.env
     regexp: "^APP_URL="
-    line: APP_URL=http://10.0.1.50
+    line: "APP_URL=http://10.0.1.50"
 
-- name: Generate APP_KEY
-  command:
-    chdir: /var/www/laravel-lab
+- name: Configure ResearchLab username
+  ansible.builtin.lineinfile:
+    path: /var/www/laravel-lab/.env
+    regexp: "^RESEARCHLAB_USERNAME="
+    line: "RESEARCHLAB_USERNAME={{ researchlab_username }}"
+    insertafter: EOF
+  no_log: true
+
+- name: Configure ResearchLab password
+  ansible.builtin.lineinfile:
+    path: /var/www/laravel-lab/.env
+    regexp: "^RESEARCHLAB_PASSWORD="
+    line: "RESEARCHLAB_PASSWORD={{ researchlab_password }}"
+    insertafter: EOF
+  no_log: true
+
+- name: Check whether APP_KEY already exists
+  ansible.builtin.command:
+    argv:
+      - grep
+      - -qE
+      - "^APP_KEY=base64:.+"
+      - /var/www/laravel-lab/.env
+  register: laravel_app_key
+  changed_when: false
+  failed_when: false
+
+- name: Generate Laravel APP_KEY
+  ansible.builtin.command:
     argv:
       - php
       - artisan
       - key:generate
       - --force
+  args:
+    chdir: /var/www/laravel-lab
+  when: laravel_app_key.rc != 0
 
-- name: Deploy routes
-  template:
+# ------------------------------------------------------------
+# ResearchLab application files
+# ------------------------------------------------------------
+
+- name: Install ResearchLab controller
+  ansible.builtin.copy:
+    src: LabController.php
+    dest: /var/www/laravel-lab/app/Http/Controllers/LabController.php
+    owner: root
+    group: www-data
+    mode: "0640"
+  notify: Restart Apache
+
+- name: Install ResearchLab authentication middleware
+  ansible.builtin.copy:
+    src: ResearchLabAuthenticated.php
+    dest: /var/www/laravel-lab/app/Http/Middleware/ResearchLabAuthenticated.php
+    owner: root
+    group: www-data
+    mode: "0640"
+  notify: Restart Apache
+
+- name: Register ResearchLab middleware
+  ansible.builtin.lineinfile:
+    path: /var/www/laravel-lab/app/Http/Kernel.php
+    insertafter: 'protected \$routeMiddleware = \['
+    line: "        'researchlab.auth' => \\App\\Http\\Middleware\\ResearchLabAuthenticated::class,"
+    state: present
+  notify: Restart Apache
+
+- name: Deploy ResearchLab web routes
+  ansible.builtin.template:
     src: web.php.j2
     dest: /var/www/laravel-lab/routes/web.php
+    owner: root
+    group: www-data
+    mode: "0640"
+  notify: Restart Apache
 
-- name: Set application ownership
-  file:
+- name: Deploy ResearchLab API routes
+  ansible.builtin.template:
+    src: api.php.j2
+    dest: /var/www/laravel-lab/routes/api.php
+    owner: root
+    group: www-data
+    mode: "0640"
+  notify: Restart Apache
+
+- name: Deploy ResearchLab configuration
+  ansible.builtin.template:
+    src: researchlab.php.j2
+    dest: /var/www/laravel-lab/config/researchlab.php
+    owner: root
+    group: www-data
+    mode: "0640"
+  notify: Restart Apache
+
+# ------------------------------------------------------------
+# Writable Laravel directories
+# ------------------------------------------------------------
+
+- name: Create ResearchLab uploads directory
+  ansible.builtin.file:
+    path: /var/www/laravel-lab/storage/app/uploads
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0770"
+
+- name: Create experiments storage file
+  ansible.builtin.copy:
+    content: "{}\n"
+    dest: /var/www/laravel-lab/storage/app/experiments.json
+    owner: www-data
+    group: www-data
+    mode: "0660"
+    force: false
+
+- name: Set Laravel application ownership
+  ansible.builtin.file:
     path: /var/www/laravel-lab
     owner: root
     group: www-data
-    recurse: yes
+    recurse: true
 
-- name: Set storage owner
-  file:
+- name: Set writable Laravel directory ownership
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: www-data
     group: www-data
-    recurse: yes
+    recurse: true
   loop:
     - /var/www/laravel-lab/storage
     - /var/www/laravel-lab/bootstrap/cache
 
-- name: Restart Apache
-  service:
-    name: apache2
-    state: restarted
+- name: Set writable Laravel directory permissions
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0770"
+  loop:
+    - /var/www/laravel-lab/storage
+    - /var/www/laravel-lab/bootstrap/cache
+    - /var/www/laravel-lab/storage/app
+    - /var/www/laravel-lab/storage/app/uploads
+    - /var/www/laravel-lab/storage/logs
+
+- name: Clear Laravel caches
+  ansible.builtin.command:
+    argv:
+      - sudo
+      - -u
+      - www-data
+      - php
+      - artisan
+      - optimize:clear
+  args:
+    chdir: /var/www/laravel-lab
+  changed_when: false

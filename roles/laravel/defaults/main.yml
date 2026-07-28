@@ -1,2 +1,4 @@
 ---
 # defaults file for laravel
+researchlab_username: researcher
+researchlab_password: ResearchLab123!
